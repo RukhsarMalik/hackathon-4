@@ -1,13 +1,14 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from './CodeBlock'
 import { useNavigation } from '@/lib/hooks/useChapters'
-import { useUpdateProgress } from '@/lib/hooks/useProgress'
+import { useAuthStore } from '@/lib/store/authStore'
+import { logStudySession } from '@/lib/api/progress'
 import type { Chapter } from '@/types'
 
 interface ChapterReaderProps {
@@ -17,10 +18,32 @@ interface ChapterReaderProps {
 export function ChapterReader({ chapter }: ChapterReaderProps) {
   const router = useRouter()
   const { next, prev } = useNavigation(chapter.id)
-  const updateProgress = useUpdateProgress()
+  const user = useAuthStore((s) => s.user)
+  const startTime = useRef(Date.now())
+  const logged = useRef(false)
+
+  function maybeLog() {
+    if (!user?.id || logged.current) return
+    const minutes = Math.max(1, Math.floor((Date.now() - startTime.current) / 60000))
+    logged.current = true
+    logStudySession(user.id, minutes, chapter.id).catch(() => {})
+  }
 
   useEffect(() => {
-    updateProgress.mutate({ chapterId: chapter.id, status: 'in_progress' })
+    startTime.current = Date.now()
+    logged.current = false
+
+    // Fire on tab hide / page close (most reliable)
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') maybeLog()
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    // Also fire on component unmount (navigation within app)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      maybeLog()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter.id])
 
@@ -42,7 +65,7 @@ export function ChapterReader({ chapter }: ChapterReaderProps) {
             },
           }}
         >
-          {chapter.content}
+          {chapter.content_markdown ?? ''}
         </ReactMarkdown>
       </div>
 
@@ -50,18 +73,18 @@ export function ChapterReader({ chapter }: ChapterReaderProps) {
       <div className="flex items-center justify-between mt-10 pt-6 border-t">
         <Button
           variant="outline"
-          onClick={() => prev?.chapter_id && router.push(`/chapters/${prev.chapter_id}`)}
-          disabled={!prev?.chapter_id}
+          onClick={() => prev?.id && router.push(`/chapters/${prev.id}`)}
+          disabled={!prev?.id}
         >
           <ChevronLeft className="h-4 w-4 mr-1" />
-          {prev?.chapter_title || 'Previous'}
+          {prev?.title || 'Previous'}
         </Button>
         <Button
           variant="outline"
-          onClick={() => next?.chapter_id && router.push(`/chapters/${next.chapter_id}`)}
-          disabled={!next?.chapter_id}
+          onClick={() => next?.id && router.push(`/chapters/${next.id}`)}
+          disabled={!next?.id}
         >
-          {next?.chapter_title || 'Next'}
+          {next?.title || 'Next'}
           <ChevronRight className="h-4 w-4 ml-1" />
         </Button>
       </div>

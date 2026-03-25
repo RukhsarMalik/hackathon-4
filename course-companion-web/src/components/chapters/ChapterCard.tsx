@@ -7,12 +7,6 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils/cn'
 import type { ChapterListItem } from '@/types'
 
-const DIFFICULTY_COLORS: Record<string, string> = {
-  beginner: 'bg-green-100 text-green-700',
-  intermediate: 'bg-blue-100 text-blue-700',
-  advanced: 'bg-purple-100 text-purple-700',
-}
-
 interface ChapterCardProps {
   chapter: ChapterListItem
 }
@@ -35,22 +29,15 @@ export function ChapterCard({ chapter }: ChapterCardProps) {
           {chapter.is_completed && <CheckCircle className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />}
           {locked && <Lock className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />}
         </div>
+        {chapter.description && (
+          <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{chapter.description}</p>
+        )}
       </CardHeader>
       <CardContent>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                'text-xs font-medium px-2 py-0.5 rounded-full capitalize',
-                DIFFICULTY_COLORS[chapter.difficulty] || 'bg-slate-100 text-slate-600'
-              )}
-            >
-              {chapter.difficulty}
-            </span>
-            {chapter.tier_required !== 'free' && (
-              <Badge variant="outline" className="text-xs capitalize">
-                {chapter.tier_required}+
-              </Badge>
+            {!chapter.is_free && (
+              <Badge variant="outline" className="text-xs">Pro</Badge>
             )}
           </div>
           <div className="flex items-center gap-1 text-xs text-muted-foreground">

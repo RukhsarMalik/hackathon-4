@@ -126,7 +126,7 @@ function AssessmentPageContent() {
 
   if (isLoading) return <PageSkeleton />
 
-  const questions = data?.data?.questions ?? []
+  const questions = Array.isArray(data?.data) ? data.data : (data?.data?.questions ?? [])
   if (questions.length === 0) {
     return (
       <div className="text-center py-12">

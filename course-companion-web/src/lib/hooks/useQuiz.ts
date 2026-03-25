@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getQuizQuestions, submitQuiz } from '@/lib/api/quizzes'
 import type { QuizResult, QuizState } from '@/types'
 
@@ -17,12 +17,16 @@ export function useQuizState(chapterId: number) {
   const [state, setState] = useState<QuizState>('idle')
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [result, setResult] = useState<QuizResult | null>(null)
+  const queryClient = useQueryClient()
 
   const submitMutation = useMutation({
     mutationFn: () => submitQuiz(chapterId, { answers }),
     onSuccess: (data) => {
       setResult(data.data)
       setState('submitted')
+      // Invalidate progress caches so dashboard + progress page refresh automatically
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
+      queryClient.invalidateQueries({ queryKey: ['progress-stats'] })
     },
   })
 

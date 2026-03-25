@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from pydantic import BaseModel
 from sqlmodel import Session, select, func
 
 from app.database import get_session
@@ -10,10 +12,55 @@ from app.dependencies import require_pro_tier
 from app.models.user import User
 from app.models.hybrid.cost_log import LLMCostLog
 from app.config import get_settings
+from app.routers.auth import create_access_token, verify_token
 
-# Two routers: usage (pro-gated) and admin (no auth)
+# Two routers: usage (pro-gated) and admin (separate admin auth)
 usage_router = APIRouter()
 admin_router = APIRouter()
+
+_admin_security = HTTPBearer()
+
+ADMIN_TOKEN_ROLE = "admin"
+
+
+class AdminLoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+def require_admin(
+    credentials: HTTPAuthorizationCredentials = Depends(_admin_security),
+) -> None:
+    """Verify the request carries a valid admin JWT."""
+    settings = get_settings()
+    token = credentials.credentials
+    try:
+        from jose import jwt as _jwt
+        payload = _jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+        if payload.get("role") != ADMIN_TOKEN_ROLE:
+            raise HTTPException(status_code=403, detail="Admin access required")
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired admin token",
+        )
+
+
+@admin_router.post("/login")
+def admin_login(req: AdminLoginRequest):
+    """Admin-only login — separate from user login."""
+    settings = get_settings()
+    if req.email != settings.admin_email or req.password != settings.admin_password:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"success": False, "message": "Invalid admin credentials", "data": None},
+        )
+    token = create_access_token({"sub": "admin", "role": ADMIN_TOKEN_ROLE})
+    return {
+        "success": True,
+        "message": "Admin login successful",
+        "data": {"token": token, "email": settings.admin_email},
+    }
 
 
 @usage_router.get("/hybrid/my-usage")
@@ -60,7 +107,7 @@ def my_usage(
     }
 
 
-@admin_router.get("/summary")
+@admin_router.get("/summary", dependencies=[Depends(require_admin)])
 def cost_summary(db: Session = Depends(get_session)):
     all_logs = db.exec(select(LLMCostLog)).all()
 
@@ -68,7 +115,6 @@ def cost_summary(db: Session = Depends(get_session)):
     total_tokens = sum(l.total_tokens for l in all_logs)
     total_cost_usd = sum(l.cost_usd for l in all_logs)
 
-    # Aggregate by feature
     by_feature: dict[str, dict] = {}
     for log in all_logs:
         f = log.feature
@@ -78,7 +124,6 @@ def cost_summary(db: Session = Depends(get_session)):
         by_feature[f]["tokens"] += log.total_tokens
         by_feature[f]["cost_usd"] += log.cost_usd
 
-    # Aggregate by user
     by_user: dict[int, dict] = {}
     for log in all_logs:
         uid = log.user_id
@@ -88,7 +133,6 @@ def cost_summary(db: Session = Depends(get_session)):
         by_user[uid]["tokens"] += log.total_tokens
         by_user[uid]["cost_usd"] += log.cost_usd
 
-    # Aggregate by day
     by_day: dict[str, dict] = {}
     for log in all_logs:
         day = log.called_at.strftime("%Y-%m-%d")
@@ -112,9 +156,9 @@ def cost_summary(db: Session = Depends(get_session)):
     }
 
 
-@admin_router.put("/set-tier/{user_id}")
+@admin_router.put("/set-tier/{user_id}", dependencies=[Depends(require_admin)])
 def set_user_tier(user_id: int, tier: str, db: Session = Depends(get_session)):
-    """Admin: set user tier to free/premium/pro (no auth — demo only)."""
+    """Admin: set user tier to free/premium/pro."""
     if tier not in ("free", "premium", "pro"):
         return {"success": False, "message": "tier must be free, premium, or pro", "data": None}
     user = db.get(User, user_id)
@@ -124,10 +168,30 @@ def set_user_tier(user_id: int, tier: str, db: Session = Depends(get_session)):
     db.add(user)
     db.commit()
     db.refresh(user)
-    return {"success": True, "message": f"User {user_id} tier set to {tier}", "data": {"id": user.id, "email": user.email, "tier": user.tier}}
+    return {
+        "success": True,
+        "message": f"User {user_id} tier set to {tier}",
+        "data": {"id": user.id, "email": user.email, "tier": user.tier},
+    }
 
 
-@admin_router.get("/user/{user_id}")
+@admin_router.get("/users", dependencies=[Depends(require_admin)])
+def list_users(db: Session = Depends(get_session)):
+    """Admin: list all users with their tiers."""
+    users = db.exec(select(User)).all()
+    return {
+        "success": True,
+        "message": None,
+        "data": {
+            "users": [
+                {"id": u.id, "email": u.email, "full_name": u.full_name, "tier": u.tier}
+                for u in users
+            ]
+        },
+    }
+
+
+@admin_router.get("/user/{user_id}", dependencies=[Depends(require_admin)])
 def cost_by_user(user_id: int, db: Session = Depends(get_session)):
     logs = db.exec(
         select(LLMCostLog).where(LLMCostLog.user_id == user_id)

@@ -4,12 +4,11 @@ import { useEffect } from 'react'
 import { useAuthStore } from '@/lib/store/authStore'
 
 export function useAuth() {
-  const { user, token, setAuth, clearAuth, initFromStorage } = useAuthStore()
+  const { user, token, hydrated, setAuth, clearAuth, initFromStorage } = useAuthStore()
 
   useEffect(() => {
     initFromStorage()
 
-    // Listen for session expiry events from apiClient
     const handleExpiry = () => clearAuth()
     window.addEventListener('auth:expired', handleExpiry)
     return () => window.removeEventListener('auth:expired', handleExpiry)
@@ -19,7 +18,7 @@ export function useAuth() {
     user,
     token,
     isAuthenticated: !!token && !!user,
-    isLoading: false,
+    isLoading: !hydrated,
     tier: user?.tier ?? 'free',
     setAuth,
     clearAuth,

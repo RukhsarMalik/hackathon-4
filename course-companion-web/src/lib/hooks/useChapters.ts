@@ -3,22 +3,26 @@
 import { useQuery } from '@tanstack/react-query'
 import { getChapter, getChapters, getNextChapter, getPrevChapter } from '@/lib/api/chapters'
 import { getProgress } from '@/lib/api/progress'
+import { useAuthStore } from '@/lib/store/authStore'
 import type { ChapterListItem } from '@/types'
 
 export function useChapterList() {
+  const user = useAuthStore((s) => s.user)
+
   const chaptersQuery = useQuery({
     queryKey: ['chapters'],
     queryFn: getChapters,
   })
 
   const progressQuery = useQuery({
-    queryKey: ['progress'],
-    queryFn: getProgress,
+    queryKey: ['progress', user?.id],
+    queryFn: () => getProgress(user!.id),
+    enabled: !!user?.id,
   })
 
   const chapters: ChapterListItem[] = (chaptersQuery.data?.data?.chapters || []).map((ch) => {
     const chapterProgress = progressQuery.data?.data?.chapters?.find(
-      (p) => p.chapter_id === ch.id
+      (p: { chapter_id: number; status: string }) => p.chapter_id === ch.id
     )
     return {
       ...ch,

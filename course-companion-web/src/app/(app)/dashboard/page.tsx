@@ -8,19 +8,18 @@ import { Badge } from '@/components/ui/badge'
 import { ProgressChart } from '@/components/progress/ProgressChart'
 import { StatCard } from '@/components/progress/StatCard'
 import { useAuthStore } from '@/lib/store/authStore'
-import { useProgress } from '@/lib/hooks/useProgress'
+import { useProgressStats } from '@/lib/hooks/useProgress'
 import { useChapterList } from '@/lib/hooks/useChapters'
 import { getTierColor } from '@/lib/utils/tier'
 import type { Tier } from '@/lib/utils/tier'
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user)
-  const { data: progressData } = useProgress()
+  const { data: statsData } = useProgressStats()
   const { chapters } = useChapterList()
 
-  const summary = progressData?.data
+  const stats = statsData?.data
   const inProgressChapter = chapters.find((c) => !c.is_completed)
-  const lastScore = summary?.quiz_scores?.[summary.quiz_scores.length - 1]
 
   return (
     <div className="space-y-6">
@@ -38,21 +37,21 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {summary && (
+      {stats && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
             icon={BookOpen}
             label="Chapters done"
-            value={`${summary.completed_chapters}/${summary.total_chapters}`}
+            value={`${stats.chapters_completed}/${stats.total_accessible_chapters}`}
           />
           <StatCard
             icon={BarChart2}
-            label="Latest quiz"
-            value={lastScore ? `${Math.round(lastScore.percentage)}%` : '—'}
+            label="Study streak"
+            value={`${stats.current_streak} day${stats.current_streak !== 1 ? 's' : ''}`}
           />
           <Card className="sm:col-span-1">
             <CardContent className="pt-4 flex items-center justify-center">
-              <ProgressChart percentage={summary.completion_percentage} size="sm" />
+              <ProgressChart percentage={stats.completion_percentage} size="sm" />
             </CardContent>
           </Card>
         </div>

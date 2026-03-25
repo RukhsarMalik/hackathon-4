@@ -25,7 +25,7 @@ export default function QuizPage() {
 
   useEffect(() => {
     if (result?.passed) {
-      updateProgress.mutate({ chapterId: id, status: 'completed' })
+      updateProgress.mutate({ chapterId: id, isCompleted: true })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result?.passed])

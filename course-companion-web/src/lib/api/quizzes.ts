@@ -9,5 +9,11 @@ export async function submitQuiz(
   chapterId: number,
   submission: QuizSubmission
 ): Promise<QuizSubmitResponse> {
-  return apiPost<QuizSubmitResponse>(`/quizzes/${chapterId}/submit`, submission)
+  const payload = {
+    answers: Object.entries(submission.answers).map(([question_id, answer]) => ({
+      question_id: Number(question_id),
+      answer,
+    })),
+  }
+  return apiPost<QuizSubmitResponse>(`/quizzes/${chapterId}/submit`, payload)
 }

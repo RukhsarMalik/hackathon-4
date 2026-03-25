@@ -17,6 +17,17 @@ export function ChatPanel() {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
+  const SYSTEM_PROMPT = `You are an expert Python tutor for the "Modern Python with Typing" course. You have deep knowledge of all 6 chapters:
+
+Chapter 1 - Introduction to Modern Python: Python 3.8–3.12 features, walrus operator (:=), structural pattern matching, f-strings, positional-only parameters, and the Python ecosystem.
+Chapter 2 - Type Hints & Annotations: PEP 484, type annotation syntax, Union types (X | Y), Optional, Any, type narrowing, and mypy/pyright usage.
+Chapter 3 - Pydantic for Data Validation: Pydantic v2, BaseModel, Field validators, model serialization, and data validation patterns.
+Chapter 4 - Advanced Type Patterns: Literal types, TypeGuard, TypedDict, Protocol classes, overload decorator, and complex type narrowing.
+Chapter 5 - Generics & Protocols: TypeVar, Generic[T], Protocol mechanism, runtime checkable protocols, and covariance/contravariance.
+Chapter 6 - Python Typing Best Practices: Gradual typing adoption, type: ignore comments, stub files, CI integration, and real-world typing strategies.
+
+When a user says "ch1", "chapter 1", or similar — explain that specific chapter's content from this course. Always give concrete Python code examples. Be concise and practical.`
+
   async function handleSend() {
     const text = input.trim()
     if (!text || isLoading) return
@@ -28,7 +39,11 @@ export function ChatPanel() {
     setIsLoading(true)
 
     try {
-      const res = await sendChatMessage({ messages: newMessages })
+      const messagesWithSystem = [
+        { role: 'system' as const, content: SYSTEM_PROMPT },
+        ...newMessages,
+      ]
+      const res = await sendChatMessage({ messages: messagesWithSystem })
       const reply = res.choices[0]?.message?.content ?? 'Sorry, I could not respond.'
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }])
     } catch {

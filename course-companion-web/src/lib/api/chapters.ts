@@ -10,9 +10,9 @@ export async function getChapter(id: number): Promise<ChapterResponse> {
 }
 
 export async function getNextChapter(id: number): Promise<NavigationResponse> {
-  return apiGet<NavigationResponse>(`/navigation/next/${id}`)
+  return apiGet<NavigationResponse>(`/chapters/${id}/next`)
 }
 
 export async function getPrevChapter(id: number): Promise<NavigationResponse> {
-  return apiGet<NavigationResponse>(`/navigation/prev/${id}`)
+  return apiGet<NavigationResponse>(`/chapters/${id}/previous`)
 }

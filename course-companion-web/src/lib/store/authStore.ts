@@ -4,6 +4,7 @@ import type { AuthStore, User } from '@/types'
 export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
   token: null,
+  hydrated: false,
 
   setAuth: (user: User, token: string) => {
     if (typeof window !== 'undefined') {
@@ -28,11 +29,13 @@ export const useAuthStore = create<AuthStore>((set) => ({
     if (token && userStr) {
       try {
         const user = JSON.parse(userStr) as User
-        set({ user, token })
+        set({ user, token, hydrated: true })
+        return
       } catch {
         localStorage.removeItem('auth_token')
         localStorage.removeItem('auth_user')
       }
     }
+    set({ hydrated: true })
   },
 }))

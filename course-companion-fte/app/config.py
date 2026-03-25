@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 1440
     app_env: str = "development"
 
+    # Admin credentials (override in .env)
+    admin_email: str = "admin@coursecompanion.com"
+    admin_password: str = "Admin@123"
+
     # Phase 2 — Hybrid Intelligence
     openai_api_key: str = ""
     hybrid_monthly_limit_usd: float = 5.0

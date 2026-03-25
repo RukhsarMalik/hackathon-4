@@ -61,7 +61,7 @@ export default function LandingPage() {
           <Button asChild size="lg" className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-8">
             <Link href="/register">Get started free</Link>
           </Button>
-          <Button asChild size="lg" variant="outline" className="border-slate-400 text-white hover:bg-slate-700">
+          <Button asChild size="lg" variant="outline" className="border-slate-400 bg-transparent text-white hover:bg-slate-700 hover:text-white">
             <Link href="/pricing">See pricing</Link>
           </Button>
         </div>

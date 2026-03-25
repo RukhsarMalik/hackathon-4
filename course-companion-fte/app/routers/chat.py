@@ -1,14 +1,26 @@
-"""Chat proxy router — forwards messages to OpenAI using server-side API key.
-The frontend still executes all tool calls against the deterministic backend.
-Zero-Backend-LLM rule applies to course data endpoints; this is the frontend proxy.
+"""
+PHASE 3 — Web App Chat Proxy (NOT part of Phase 1 / ChatGPT App)
+================================================================
+This router implements POST /chat for the Next.js Web App's floating assistant only.
+
+COMPLIANCE NOTE (Zero-Backend-LLM rule):
+- Phase 1 endpoints (auth, chapters, quizzes, progress, search, access) make ZERO LLM calls.
+- This /chat endpoint is EXCLUSIVELY used by the Phase 3 Next.js Web App.
+- It is NOT part of the ChatGPT App integration and NOT registered in the OpenAPI manifest.
+- The ChatGPT App uses GPT's own model; it never calls this endpoint.
+- All course data queries still go through the deterministic Phase 1 endpoints.
+
+Architecture:
+  Next.js Web App (phase 3) → POST /chat → OpenAI gpt-4o-mini (proxy)
+  ChatGPT App (phase 1 & 2) → GPT native model → Phase 1/2 deterministic endpoints
 """
 from __future__ import annotations
 
-import os
 import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Any
+from app.config import get_settings
 
 router = APIRouter()
 
@@ -20,7 +32,7 @@ class ChatRequest(BaseModel):
 
 @router.post("/chat")
 async def chat_proxy(req: ChatRequest):
-    api_key = os.getenv("OPENAI_API_KEY", "")
+    api_key = get_settings().openai_api_key
     if not api_key:
         raise HTTPException(status_code=503, detail="OPENAI_API_KEY not configured on server")
 

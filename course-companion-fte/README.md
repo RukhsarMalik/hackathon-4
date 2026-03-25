@@ -63,6 +63,9 @@ uv run pytest tests/ -v
 | `ALGORITHM` | `HS256` | JWT algorithm |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` | Token expiry (24 hours) |
 | `APP_ENV` | `development` | Environment name |
+| `ADMIN_EMAIL` | `admin@example.com` | Admin login email |
+| `ADMIN_PASSWORD` | `changeme` | Admin login password |
+| `OPENAI_API_KEY` | _(empty)_ | Required for Phase 2 & 3 AI features |
 
 ## API Endpoints
 
@@ -88,6 +91,17 @@ uv run pytest tests/ -v
 | POST | `/progress/{user_id}/session` | Log study session |
 | GET | `/access/check/{user_id}/{type}/{id}` | Check resource access |
 | GET | `/access/tier/{user_id}` | Get tier info + upgrade options |
+| GET | `/auth/me` | Get current user (fresh from DB) |
+| POST | `/hybrid/learning-path/generate` | Generate adaptive path (Pro) |
+| GET | `/hybrid/learning-path/current` | Current learning path (Pro) |
+| GET | `/hybrid/assessments/{id}/questions` | AI assessment questions (Pro) |
+| POST | `/hybrid/assessments/{id}/submit` | Submit AI assessment (Pro) |
+| GET | `/hybrid/my-usage` | LLM usage for current user (Pro) |
+| POST | `/admin/costs/login` | Admin login (separate auth) |
+| GET | `/admin/costs/summary` | LLM cost summary |
+| GET | `/admin/costs/users` | Per-user cost breakdown |
+| PUT | `/admin/costs/set-tier/{user_id}` | Change user tier |
+| POST | `/chat` | Chat proxy → OpenAI (Web App only, Phase 3) |
 
 ## Freemium Access Model
 
@@ -135,3 +149,7 @@ The 4 agent skills (`app/skills/`) define the GPT's behavior patterns (concept e
 - [x] OpenAPI manifest for ChatGPT App integration
 - [x] Full test suite (pytest)
 - [x] Docker + docker-compose
+- [x] Phase 2 hybrid AI endpoints (pro-gated, cost tracked)
+- [x] Admin panel with separate JWT auth (POST /admin/costs/login)
+- [x] GET /auth/me for fresh user data
+- [x] Phase 3 chat proxy (web app only, NOT ChatGPT App backend)

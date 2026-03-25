@@ -35,19 +35,20 @@ export interface AuthResponse {
 export interface Chapter {
   id: number
   title: string
-  order: number
-  difficulty: 'beginner' | 'intermediate' | 'advanced'
-  content: string
-  tier_required: 'free' | 'premium' | 'pro'
+  description: string
+  order_num: number
+  is_free: boolean
   estimated_minutes: number
+  content_markdown?: string
+  tags?: string[]
 }
 
 export interface ChapterListItem {
   id: number
   title: string
-  order: number
-  difficulty: 'beginner' | 'intermediate' | 'advanced'
-  tier_required: 'free' | 'premium' | 'pro'
+  description: string
+  order_num: number
+  is_free: boolean
   estimated_minutes: number
   is_completed?: boolean
   is_locked?: boolean
@@ -55,7 +56,7 @@ export interface ChapterListItem {
 
 export interface ChaptersResponse {
   success: boolean
-  data: { chapters: Chapter[] }
+  data: { chapters: ChapterListItem[] }
 }
 
 export interface ChapterResponse {
@@ -65,7 +66,7 @@ export interface ChapterResponse {
 
 export interface NavigationResponse {
   success: boolean
-  data: { chapter_id: number | null; chapter_title: string | null }
+  data: { id: number; title: string; order_num: number; is_free: boolean; estimated_minutes: number } | null
 }
 
 // =====================
@@ -88,18 +89,19 @@ export interface QuizSubmission {
 }
 
 export interface QuizResult {
+  attempt_id: number
   score: number
-  max_score: number
-  percentage: number
   passed: boolean
-  feedback: QuestionFeedback[]
+  correct_count: number
+  total_questions: number
+  results: QuestionFeedback[]
 }
 
 export interface QuestionFeedback {
   question_id: number
-  correct: boolean
+  is_correct: boolean
   correct_answer: string
-  student_answer: string
+  explanation: string
 }
 
 export type QuizState = 'idle' | 'in_progress' | 'submitted'
@@ -356,6 +358,7 @@ export interface ApiError {
 export interface AuthStore {
   user: User | null
   token: string | null
+  hydrated: boolean
   setAuth: (user: User, token: string) => void
   clearAuth: () => void
   initFromStorage: () => void
