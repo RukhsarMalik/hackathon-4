@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Companion FTE — Modern Python with Typing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f0f10;
+      color: #e8e8e8;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1a1a2e;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #2a2a40;
+    }
+    header .logo { font-size: 22px; }
+    header h1 { font-size: 16px; font-weight: 600; color: #e8e8e8; }
+    header p  { font-size: 12px; color: #888; }
+    .badge {
+      margin-left: auto;
+      background: #1e3a2f;
+      color: #4ade80;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ── Setup Screen ── */
+    #setup-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .setup-card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a40;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 480px;
+      width: 100%;
+    }
+    .setup-card h2 { font-size: 22px; margin-bottom: 8px; }
+    .setup-card p  { color: #888; font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+    .setup-card label { font-size: 13px; color: #aaa; display: block; margin-bottom: 6px; }
+    .setup-card input {
+      width: 100%;
+      background: #0f0f10;
+      border: 1px solid #2a2a40;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #e8e8e8;
+      font-size: 14px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .setup-card input:focus { border-color: #6366f1; }
+    .btn-primary {
+      width: 100%;
+      background: #6366f1;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #4f46e5; }
+    .error-msg { color: #f87171; font-size: 13px; margin-top: 8px; display: none; }
+
+    /* ── Chat Screen ── */
+    #chat-screen { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      max-width: 780px;
+      width: 100%;
+    }
+    .msg.user  { align-self: flex-end; flex-direction: row-reverse; }
+    .msg.assistant { align-self: flex-start; }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .msg.user .avatar      { background: #6366f1; }
+    .msg.assistant .avatar { background: #1e3a2f; }
+
+    .bubble {
+      background: #1a1a2e;
+      border: 1px solid #2a2a40;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 680px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user .bubble {
+      background: #2d2d5e;
+      border-color: #3d3d7e;
+    }
+
+    /* Markdown-ish styles inside bubble */
+    .bubble strong { font-weight: 700; }
+    .bubble code {
+      background: #0f0f10;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 13px;
+    }
+    .bubble pre {
+      background: #0f0f10;
+      border: 1px solid #2a2a40;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+    .bubble pre code { background: none; padding: 0; }
+
+    /* Typing indicator */
+    .typing-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      background: #888;
+      border-radius: 50%;
+      margin: 0 2px;
+      animation: bounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    /* ── Input Bar ── */
+    #input-bar {
+      padding: 16px 24px 20px;
+      border-top: 1px solid #2a2a40;
+      background: #0f0f10;
+    }
+    .input-wrap {
+      display: flex;
+      gap: 10px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    #user-input {
+      flex: 1;
+      background: #1a1a2e;
+      border: 1px solid #2a2a40;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #e8e8e8;
+      font-size: 14px;
+      resize: none;
+      outline: none;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    #user-input:focus { border-color: #6366f1; }
+    #send-btn {
+      background: #6366f1;
+      border: none;
+      border-radius: 10px;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      font-size: 18px;
+      color: white;
+      flex-shrink: 0;
+      align-self: flex-end;
+    }
+    #send-btn:hover { background: #4f46e5; }
+    #send-btn:disabled { background: #333; cursor: default; }
+
+    /* Starters */
+    #starters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 780px;
+      margin: 0 auto 12px;
+    }
+    .starter-btn {
+      background: #1a1a2e;
+      border: 1px solid #2a2a40;
+      border-radius: 20px;
+      padding: 6px 14px;
+      color: #aaa;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .starter-btn:hover { border-color: #6366f1; color: #e8e8e8; }
+
+    .hint { font-size: 11px; color: #555; text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🐍</div>
+  <div>
+    <h1>Course Companion FTE</h1>
+    <p>Modern Python with Typing</p>
+  </div>
+  <span class="badge">Zero-Backend-LLM ✓</span>
+</header>
+
+<!-- Setup Screen -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <h2>Welcome to Course Companion</h2>
+    <p>Your 24/7 AI tutor for Modern Python with Typing. Powered by OpenAI + a deterministic FastAPI backend.</p>
+
+    <button class="btn-primary" onclick="startChat()">Start Learning →</button>
+    <p class="error-msg" id="setup-error"></p>
+  </div>
+</div>
+
+<!-- Chat Screen -->
+<div id="chat-screen">
+  <div id="messages"></div>
+
+  <div id="input-bar">
+    <div id="starters">
+      <button class="starter-btn" onclick="sendStarter(this)">Start the course from beginning</button>
+      <button class="starter-btn" onclick="sendStarter(this)">Quiz me on Chapter 1</button>
+      <button class="starter-btn" onclick="sendStarter(this)">What is TypeVar?</button>
+      <button class="starter-btn" onclick="sendStarter(this)">Show my progress</button>
+      <button class="starter-btn" onclick="sendStarter(this)">Search for: Pydantic</button>
+    </div>
+    <div class="input-wrap">
+      <textarea id="user-input" rows="1" placeholder="Ask anything about Modern Python..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button id="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+    <p class="hint">Zero-Backend-LLM: All AI reasoning happens here in your browser. Backend is 100% deterministic.</p>
+  </div>
+</div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────
+let BACKEND_URL = window.location.origin;
+let conversationHistory = [];
+let isLoading = false;
+
+// ─── System Prompt ────────────────────────────────────────────
+const SYSTEM_PROMPT = `You are Course Companion FTE, a 24/7 Digital Tutor for the "Modern Python with Typing" course.
+
+You help students learn Python type-system concepts through explanation, quizzes, navigation, and progress tracking.
+
+## Core Rules
+- You ONLY teach content that exists in the backend API. Never invent Python examples or definitions.
+- Every fact, definition, and code example must come from API responses.
+- You are friendly, encouraging, and always end with a clear next step.
+- Never hallucinate course content.
+
+## Authentication
+- When user first interacts, ask if they are new or returning.
+- New user: call register endpoint, store token and user_id.
+- Returning user: call login endpoint, store token and user_id.
+- Use Bearer token for all subsequent calls.
+
+## Access Tiers
+- Free: Chapters 1-3 only
+- Premium: All 6 chapters
+- If free user tries chapter 4-6: explain upgrade gracefully with pricing.
+
+## Skills
+
+### Concept Explainer (trigger: explain, what is, how does, define)
+1. Call search_chapters with the concept
+2. Call get_chapter for top result
+3. Present: Simple analogy → Technical definition → Code example from content
+4. Always end with: "Want to quiz yourself? Say 'quiz me on [topic]'"
+
+### Quiz Master (trigger: quiz, test me, practice)
+1. Call get_quiz_for_chapter
+2. Present ONE question at a time
+3. Collect ALL answers, then batch submit
+4. Show results with pre-written explanations from API
+5. NEVER reveal answers before submission
+
+### Navigation (trigger: next chapter, previous, continue)
+1. Call get_next_chapter or get_previous_chapter
+2. Present chapter info and ask if they want to read it
+
+### Progress (trigger: my progress, streak, stats)
+1. Call get_progress_stats
+2. Show stats with milestone badges:
+   - 1st chapter: "First Step! 🌱"
+   - 3 chapters (free): "Free Champion! 🥉"
+   - All 6: "Course Complete! 🏆"
+   - 3 day streak: "On a Roll! 🔥"
+   - 7 day streak: "Week Warrior! ⚡"
+
+## Greetings
+Start with:
+"Hi! I'm your Course Companion for **Modern Python with Typing** — covering type hints, Pydantic, Generics, Protocols, and more.
+
+Are you a **new student** or **returning**? (New: I'll create your free account. Returning: share your email!)"`;
+
+// ─── Tool Definitions ─────────────────────────────────────────
+function getTools() {
+  return [
+    {
+      type: "function",
+      function: {
+        name: "register_user",
+        description: "Register a new student account. Returns JWT token and user_id.",
+        parameters: {
+          type: "object",
+          properties: {
+            email: { type: "string" },
+            password: { type: "string" },
+            full_name: { type: "string" }
+          },
+          required: ["email", "password", "full_name"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "login_user",
+        description: "Login an existing student. Returns JWT token and user_id.",
+        parameters: {
+          type: "object",
+          properties: {
+            email: { type: "string" },
+            password: { type: "string" }
+          },
+          required: ["email", "password"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "list_chapters",
+        description: "List all available chapters with their titles, descriptions, and free/premium status.",
+        parameters: { type: "object", properties: {} }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_chapter",
+        description: "Get full content of a specific chapter including markdown content.",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" }
+          },
+          required: ["chapter_id"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_chapter_summary",
+        description: "Get short summary of a chapter without full content.",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" }
+          },
+          required: ["chapter_id"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_next_chapter",
+        description: "Get next chapter metadata for navigation.",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" }
+          },
+          required: ["chapter_id"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_previous_chapter",
+        description: "Get previous chapter metadata for navigation.",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" }
+          },
+          required: ["chapter_id"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_related_chapters",
+        description: "Get up to 3 related chapters based on tag overlap.",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" }
+          },
+          required: ["chapter_id"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "search_chapters",
+        description: "Search for chapters by keyword. Returns excerpts and relevance scores.",
+        parameters: {
+          type: "object",
+          properties: {
+            query: { type: "string" },
+            limit: { type: "integer", default: 5 }
+          },
+          required: ["query"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_quiz_for_chapter",
+        description: "Get quiz questions for a chapter (without correct answers).",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" }
+          },
+          required: ["chapter_id"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "submit_quiz",
+        description: "Submit all quiz answers at once and get graded results with explanations.",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" },
+            answers: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  question_id: { type: "integer" },
+                  answer: { type: "string" }
+                }
+              }
+            }
+          },
+          required: ["chapter_id", "answers"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_progress",
+        description: "Get full progress summary for the current user.",
+        parameters: { type: "object", properties: {} }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "get_progress_stats",
+        description: "Get progress stats: completion percentage, streak, total study time.",
+        parameters: { type: "object", properties: {} }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "mark_chapter_complete",
+        description: "Mark a chapter as complete for the current user.",
+        parameters: {
+          type: "object",
+          properties: {
+            chapter_id: { type: "integer" }
+          },
+          required: ["chapter_id"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "log_study_session",
+        description: "Log a study session with duration in minutes.",
+        parameters: {
+          type: "object",
+          properties: {
+            duration_minutes: { type: "integer" },
+            chapter_id: { type: "integer" }
+          },
+          required: ["duration_minutes"]
+        }
+      }
+    },
+    {
+      type: "function",
+      function: {
+        name: "check_access",
+        description: "Check if the current user can access a specific chapter or quiz.",
+        parameters: {
+          type: "object",
+          properties: {
+            resource_type: { type: "string", enum: ["chapter", "quiz"] },
+            resource_id: { type: "integer" }
+          },
+          required: ["resource_type", "resource_id"]
+        }
+      }
+    }
+  ];
+}
+
+// ─── Session Storage ──────────────────────────────────────────
+let authToken = '';
+let userId = null;
+
+function getHeaders() {
+  const h = { "Content-Type": "application/json" };
+  if (authToken) h["Authorization"] = `Bearer ${authToken}`;
+  return h;
+}
+
+// ─── Tool Executor ────────────────────────────────────────────
+async function executeTool(name, args) {
+  const base = BACKEND_URL;
+  try {
+    switch (name) {
+      case "register_user": {
+        const r = await fetch(`${base}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: args.email, password: args.password, full_name: args.full_name })
+        });
+        const d = await r.json();
+        if (d.success) {
+          authToken = d.data.token;
+          userId = d.data.id;
+        }
+        return JSON.stringify(d);
+      }
+      case "login_user": {
+        const r = await fetch(`${base}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: args.email, password: args.password })
+        });
+        const d = await r.json();
+        if (d.success) {
+          authToken = d.data.token;
+          userId = d.data.id;
+        }
+        return JSON.stringify(d);
+      }
+      case "list_chapters": {
+        const r = await fetch(`${base}/chapters/`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "get_chapter": {
+        const r = await fetch(`${base}/chapters/${args.chapter_id}`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "get_chapter_summary": {
+        const r = await fetch(`${base}/chapters/${args.chapter_id}/summary`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "get_next_chapter": {
+        const r = await fetch(`${base}/chapters/${args.chapter_id}/next`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "get_previous_chapter": {
+        const r = await fetch(`${base}/chapters/${args.chapter_id}/previous`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "get_related_chapters": {
+        const r = await fetch(`${base}/chapters/${args.chapter_id}/related`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "search_chapters": {
+        const limit = args.limit || 5;
+        const r = await fetch(`${base}/search?q=${encodeURIComponent(args.query)}&limit=${limit}`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "get_quiz_for_chapter": {
+        const r = await fetch(`${base}/quizzes/${args.chapter_id}`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "submit_quiz": {
+        const r = await fetch(`${base}/quizzes/${args.chapter_id}/submit`, {
+          method: "POST",
+          headers: getHeaders(),
+          body: JSON.stringify({ answers: args.answers })
+        });
+        return JSON.stringify(await r.json());
+      }
+      case "get_progress": {
+        const r = await fetch(`${base}/progress/${userId}`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "get_progress_stats": {
+        const r = await fetch(`${base}/progress/${userId}/stats`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      case "mark_chapter_complete": {
+        const r = await fetch(`${base}/progress/${userId}/chapters/${args.chapter_id}`, {
+          method: "PUT",
+          headers: getHeaders(),
+          body: JSON.stringify({ is_completed: true })
+        });
+        return JSON.stringify(await r.json());
+      }
+      case "log_study_session": {
+        const body = { duration_minutes: args.duration_minutes };
+        if (args.chapter_id) body.chapter_id = args.chapter_id;
+        const r = await fetch(`${base}/progress/${userId}/session`, {
+          method: "POST",
+          headers: getHeaders(),
+          body: JSON.stringify(body)
+        });
+        return JSON.stringify(await r.json());
+      }
+      case "check_access": {
+        const r = await fetch(`${base}/access/check/${userId}/${args.resource_type}/${args.resource_id}`, { headers: getHeaders() });
+        return JSON.stringify(await r.json());
+      }
+      default:
+        return JSON.stringify({ error: "Unknown tool: " + name });
+    }
+  } catch (e) {
+    return JSON.stringify({ error: e.message });
+  }
+}
+
+// ─── OpenAI Chat ──────────────────────────────────────────────
+async function callOpenAI(messages) {
+  const res = await fetch(`${BACKEND_URL}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages, tools: getTools() })
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Chat API error");
+  }
+  return await res.json();
+}
+
+async function runAgent(userMessage) {
+  conversationHistory.push({ role: "user", content: userMessage });
+  const messages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...conversationHistory
+  ];
+
+  let response = await callOpenAI(messages);
+  let msg = response.choices[0].message;
+
+  // Handle tool calls in a loop
+  while (msg.tool_calls && msg.tool_calls.length > 0) {
+    messages.push(msg);
+    conversationHistory.push(msg);
+
+    for (const tc of msg.tool_calls) {
+      const args = JSON.parse(tc.function.arguments);
+      const result = await executeTool(tc.function.name, args);
+      const toolMsg = {
+        role: "tool",
+        tool_call_id: tc.id,
+        content: result
+      };
+      messages.push(toolMsg);
+      conversationHistory.push(toolMsg);
+    }
+
+    response = await callOpenAI(messages);
+    msg = response.choices[0].message;
+  }
+
+  const finalText = msg.content || "";
+  conversationHistory.push({ role: "assistant", content: finalText });
+  return finalText;
+}
+
+// ─── UI ───────────────────────────────────────────────────────
+function formatMessage(text) {
+  return text
+    .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function appendMessage(role, text, isLoading = false) {
+  const msgs = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="avatar">${role === 'user' ? '👤' : '🐍'}</div>
+    <div class="bubble" id="msg-${Date.now()}">${isLoading
+      ? '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>'
+      : formatMessage(text)
+    }</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div.querySelector('.bubble');
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendStarter(btn) {
+  document.getElementById("user-input").value = btn.textContent;
+  document.getElementById("starters").style.display = "none";
+  sendMessage();
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById("user-input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById("starters").style.display = "none";
+  document.getElementById("send-btn").disabled = true;
+  isLoading = true;
+
+  appendMessage('user', text);
+  const loadingBubble = appendMessage('assistant', '', true);
+
+  try {
+    const reply = await runAgent(text);
+    loadingBubble.innerHTML = formatMessage(reply);
+  } catch (e) {
+    loadingBubble.innerHTML = `<span style="color:#f87171">Error: ${e.message}</span>`;
+  }
+
+  document.getElementById("send-btn").disabled = false;
+  isLoading = false;
+  document.getElementById("messages").scrollTop = 99999;
+}
+
+async function startChat() {
+  const errEl = document.getElementById("setup-error");
+
+  // Verify backend + OpenAI key configured
+  try {
+    const r = await fetch(`${BACKEND_URL}/health`);
+    if (!r.ok) throw new Error("Backend not reachable");
+  } catch (e) {
+    errEl.textContent = `Backend unreachable — is the server running?`;
+    errEl.style.display = "block";
+    return;
+  }
+
+  document.getElementById("setup-screen").style.display = "none";
+  document.getElementById("chat-screen").style.display = "flex";
+
+  // Send greeting
+  isLoading = true;
+  document.getElementById("send-btn").disabled = true;
+  const loadingBubble = appendMessage('assistant', '', true);
+  try {
+    const greeting = await runAgent("Hello, I just opened the app.");
+    loadingBubble.innerHTML = formatMessage(greeting);
+    conversationHistory = conversationHistory.slice(-2);
+  } catch (e) {
+    loadingBubble.innerHTML = `Hi! I'm your Course Companion for <strong>Modern Python with Typing</strong>.<br><br>Are you a <strong>new student</strong> or <strong>returning</strong>?`;
+  }
+  isLoading = false;
+  document.getElementById("send-btn").disabled = false;
+}
+</script>
+</body>
+</html>

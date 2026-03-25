@@ -1,0 +1,314 @@
+[
+  {
+    "chapter_order_num": 1,
+    "title": "Chapter 1 Quiz: Introduction to Modern Python",
+    "pass_threshold": 70.0,
+    "questions": [
+      {
+        "question_text": "Which Python version introduced structural pattern matching (match/case)?",
+        "question_type": "multiple_choice",
+        "options": ["A) Python 3.8", "B) Python 3.9", "C) Python 3.10", "D) Python 3.11"],
+        "correct_answer": "C) Python 3.10",
+        "accepted_synonyms": null,
+        "explanation": "PEP 634 introduced structural pattern matching in Python 3.10.",
+        "points": 1
+      },
+      {
+        "question_text": "The walrus operator := was introduced in Python 3.8.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "PEP 572 introduced the walrus operator := in Python 3.8.",
+        "points": 1
+      },
+      {
+        "question_text": "The walrus operator := is formally known as the ___ expression operator.",
+        "question_type": "fill_blank",
+        "options": null,
+        "correct_answer": "assignment",
+        "accepted_synonyms": ["assignment expression", "named expression", "walrus"],
+        "explanation": "The := operator is called the assignment expression operator (PEP 572).",
+        "points": 1
+      },
+      {
+        "question_text": "Which PEP introduced f-string improvements allowing reuse of the same quote character inside expressions?",
+        "question_type": "multiple_choice",
+        "options": ["A) PEP 498", "B) PEP 572", "C) PEP 634", "D) PEP 701"],
+        "correct_answer": "D) PEP 701",
+        "accepted_synonyms": null,
+        "explanation": "PEP 701 (Python 3.12) improved f-strings to allow the same quote type and nested f-strings.",
+        "points": 1
+      },
+      {
+        "question_text": "In Python's match/case, the underscore _ pattern matches any value and is called the ___ pattern.",
+        "question_type": "fill_blank",
+        "options": null,
+        "correct_answer": "wildcard",
+        "accepted_synonyms": ["catch-all", "default", "catchall"],
+        "explanation": "The _ (underscore) is the wildcard pattern in structural pattern matching — it matches any value.",
+        "points": 1
+      }
+    ]
+  },
+  {
+    "chapter_order_num": 2,
+    "title": "Chapter 2 Quiz: Type Hints & Annotations",
+    "pass_threshold": 70.0,
+    "questions": [
+      {
+        "question_text": "Which PEP introduced type hints to Python?",
+        "question_type": "multiple_choice",
+        "options": ["A) PEP 8", "B) PEP 484", "C) PEP 526", "D) PEP 604"],
+        "correct_answer": "B) PEP 484",
+        "accepted_synonyms": null,
+        "explanation": "PEP 484 (Python 3.5) introduced the type hints system and the typing module.",
+        "points": 1
+      },
+      {
+        "question_text": "In Python 3.10+, you can write int | None instead of Optional[int].",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "PEP 604 (Python 3.10) introduced the X | Y union syntax as a cleaner alternative to Union[X, Y] and Optional[X].",
+        "points": 1
+      },
+      {
+        "question_text": "Which typing construct is used to declare a variable that should never be reassigned?",
+        "question_type": "multiple_choice",
+        "options": ["A) ClassVar", "B) Final", "C) Literal", "D) TypeAlias"],
+        "correct_answer": "B) Final",
+        "accepted_synonyms": null,
+        "explanation": "Final (from typing) marks a variable as constant — type checkers will report an error if it is reassigned.",
+        "points": 1
+      },
+      {
+        "question_text": "The ___ construct from the typing module allows you to create typed dictionary schemas with specific key names.",
+        "question_type": "fill_blank",
+        "options": null,
+        "correct_answer": "TypedDict",
+        "accepted_synonyms": ["typed dict", "typed dictionary"],
+        "explanation": "TypedDict allows defining dictionaries with a fixed set of string keys and typed values.",
+        "points": 1
+      },
+      {
+        "question_text": "PEP 585 (Python 3.9) allowed using built-in types like list and dict directly as generics without importing from typing.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "PEP 585 enabled list[str], dict[str, int], tuple[int, ...] etc. without needing List, Dict, Tuple from typing.",
+        "points": 1
+      }
+    ]
+  },
+  {
+    "chapter_order_num": 3,
+    "title": "Chapter 3 Quiz: Pydantic for Data Validation",
+    "pass_threshold": 70.0,
+    "questions": [
+      {
+        "question_text": "In Pydantic v2, which method replaces the v1 .dict() method?",
+        "question_type": "multiple_choice",
+        "options": ["A) .to_dict()", "B) .as_dict()", "C) .model_dump()", "D) .serialize()"],
+        "correct_answer": "C) .model_dump()",
+        "accepted_synonyms": null,
+        "explanation": "Pydantic v2 renamed .dict() to .model_dump() as part of the v2 API redesign.",
+        "points": 1
+      },
+      {
+        "question_text": "Pydantic enforces type constraints at runtime by default.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "Unlike standard Python type hints (which are not enforced), Pydantic validates and coerces data at runtime when a model is instantiated.",
+        "points": 1
+      },
+      {
+        "question_text": "Which Pydantic v2 decorator is used to validate a single field value?",
+        "question_type": "multiple_choice",
+        "options": ["A) @validator", "B) @field_validator", "C) @model_validator", "D) @check_field"],
+        "correct_answer": "B) @field_validator",
+        "accepted_synonyms": null,
+        "explanation": "Pydantic v2 uses @field_validator (replacing v1's @validator) for field-level validation.",
+        "points": 1
+      },
+      {
+        "question_text": "The ___ decorator in Pydantic v2 runs validation logic across multiple fields after all fields are set.",
+        "question_type": "fill_blank",
+        "options": null,
+        "correct_answer": "model_validator",
+        "accepted_synonyms": ["@model_validator"],
+        "explanation": "@model_validator runs after all fields are validated, enabling cross-field validation logic.",
+        "points": 1
+      },
+      {
+        "question_text": "In Pydantic, the Field() function can only set default values.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "False",
+        "accepted_synonyms": null,
+        "explanation": "Field() in Pydantic can set defaults, add constraints (min_length, gt, ge, pattern), add descriptions, and more.",
+        "points": 1
+      }
+    ]
+  },
+  {
+    "chapter_order_num": 4,
+    "title": "Chapter 4 Quiz: Advanced Type Patterns",
+    "pass_threshold": 70.0,
+    "questions": [
+      {
+        "question_text": "Which typing construct restricts a value to a specific set of literal values?",
+        "question_type": "multiple_choice",
+        "options": ["A) Final", "B) Literal", "C) TypeAlias", "D) Annotated"],
+        "correct_answer": "B) Literal",
+        "accepted_synonyms": null,
+        "explanation": "Literal[\"north\", \"south\"] constrains a value to only the listed literal values.",
+        "points": 1
+      },
+      {
+        "question_text": "TypeGuard is used to help type checkers narrow the type of a variable inside a conditional block.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "TypeGuard (PEP 647) marks a function as a type narrowing guard — when it returns True, the type checker narrows the argument type.",
+        "points": 1
+      },
+      {
+        "question_text": "Which PEP introduced ParamSpec for capturing callable parameter specifications?",
+        "question_type": "multiple_choice",
+        "options": ["A) PEP 593", "B) PEP 612", "C) PEP 613", "D) PEP 647"],
+        "correct_answer": "B) PEP 612",
+        "accepted_synonyms": null,
+        "explanation": "PEP 612 introduced ParamSpec (and Concatenate) to allow typing decorators that preserve the original function's parameter types.",
+        "points": 1
+      },
+      {
+        "question_text": "___ is used to attach metadata or validation constraints to a type annotation without changing the type itself.",
+        "question_type": "fill_blank",
+        "options": null,
+        "correct_answer": "Annotated",
+        "accepted_synonyms": ["typing.Annotated"],
+        "explanation": "Annotated[int, Field(gt=0)] attaches metadata (e.g., Pydantic constraints) to the type int without changing the type for the checker.",
+        "points": 1
+      },
+      {
+        "question_text": "TypeAlias is used to create shorter names for complex types and must always use the = assignment syntax.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "TypeAlias explicitly marks a statement as a type alias, distinguishing it from regular variable assignments for type checkers.",
+        "points": 1
+      }
+    ]
+  },
+  {
+    "chapter_order_num": 5,
+    "title": "Chapter 5 Quiz: Generics & Protocols",
+    "pass_threshold": 70.0,
+    "questions": [
+      {
+        "question_text": "Which class must a generic class inherit from to become a typed generic container?",
+        "question_type": "multiple_choice",
+        "options": ["A) TypeVar", "B) Generic[T]", "C) Protocol", "D) BaseModel"],
+        "correct_answer": "B) Generic[T]",
+        "accepted_synonyms": null,
+        "explanation": "Inheriting from Generic[T] makes a class generic, allowing type checkers to track the type T through the class's methods.",
+        "points": 1
+      },
+      {
+        "question_text": "A Protocol defines an interface through inheritance — classes must explicitly inherit from it to satisfy it.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "False",
+        "accepted_synonyms": null,
+        "explanation": "Protocols use structural subtyping — any class with the required methods/attributes satisfies the Protocol, even without explicit inheritance.",
+        "points": 1
+      },
+      {
+        "question_text": "To use isinstance() checks with a Protocol, you must decorate it with ___.",
+        "question_type": "fill_blank",
+        "options": null,
+        "correct_answer": "@runtime_checkable",
+        "accepted_synonyms": ["runtime_checkable"],
+        "explanation": "@runtime_checkable makes a Protocol usable with isinstance() at runtime, though it only checks for method presence, not signatures.",
+        "points": 1
+      },
+      {
+        "question_text": "Which Python feature allows you to declare multiple type signatures for the same function?",
+        "question_type": "multiple_choice",
+        "options": ["A) @overload", "B) @typing.dispatch", "C) @singledispatch", "D) @multimethod"],
+        "correct_answer": "A) @overload",
+        "accepted_synonyms": null,
+        "explanation": "@overload allows declaring multiple type signatures; the actual implementation follows without the decorator.",
+        "points": 1
+      },
+      {
+        "question_text": "A bound TypeVar restricts the type to be a subtype of the specified bound.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "TypeVar('T', bound=SomeClass) means T must be SomeClass or a subclass of it.",
+        "points": 1
+      }
+    ]
+  },
+  {
+    "chapter_order_num": 6,
+    "title": "Chapter 6 Quiz: Python Typing Best Practices",
+    "pass_threshold": 70.0,
+    "questions": [
+      {
+        "question_text": "What empty file must a package include to signal to type checkers that it supports typing (PEP 561)?",
+        "question_type": "multiple_choice",
+        "options": ["A) .mypy", "B) py.typed", "C) typed.py", "D) __typed__.py"],
+        "correct_answer": "B) py.typed",
+        "accepted_synonyms": null,
+        "explanation": "PEP 561 specifies that a package signals typing support by including an empty py.typed marker file.",
+        "points": 1
+      },
+      {
+        "question_text": "Using Any as a type annotation disables type checking for that value.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "True",
+        "accepted_synonyms": null,
+        "explanation": "Any is compatible with every type — both as a subtype and a supertype. It effectively disables type checking for that variable.",
+        "points": 1
+      },
+      {
+        "question_text": "Which mypy flag enables all strict optional checks and warnings at once?",
+        "question_type": "multiple_choice",
+        "options": ["A) --all", "B) --strict", "C) --complete", "D) --full"],
+        "correct_answer": "B) --strict",
+        "accepted_synonyms": null,
+        "explanation": "mypy --strict enables all optional warnings and is recommended for new typed projects.",
+        "points": 1
+      },
+      {
+        "question_text": "The cast() function from typing ___ the type of a value at runtime.",
+        "question_type": "fill_blank",
+        "options": null,
+        "correct_answer": "does not change",
+        "accepted_synonyms": ["doesn't change", "does not affect", "has no effect on", "ignores"],
+        "explanation": "cast() is a no-op at runtime — it only tells the type checker to treat a value as a different type without any actual conversion.",
+        "points": 1
+      },
+      {
+        "question_text": "Gradual typing means you must add type annotations to all functions before running mypy.",
+        "question_type": "true_false",
+        "options": ["True", "False"],
+        "correct_answer": "False",
+        "accepted_synonyms": null,
+        "explanation": "Gradual typing allows incremental adoption — you can type some functions and leave others untyped, adding annotations over time.",
+        "points": 1
+      }
+    ]
+  }
+]

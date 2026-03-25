@@ -1,0 +1,578 @@
+openapi: "3.1.0"
+info:
+  title: Course Companion FTE — Phase 2 Hybrid Intelligence API
+  version: "2.0.0"
+  description: |
+    Phase 2 hybrid (LLM-powered) endpoints for pro-tier users only.
+    All endpoints require Bearer JWT authentication.
+    All hybrid endpoints return 403 if user.tier != "pro".
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # ---- Learning Path ----
+    LearningPathStep:
+      type: object
+      required: [step, action, chapter_id, chapter_title, reason, estimated_minutes, priority]
+      properties:
+        step:
+          type: integer
+          example: 1
+        action:
+          type: string
+          enum: [review, learn, practice, skip]
+        chapter_id:
+          type: integer
+          example: 3
+        chapter_title:
+          type: string
+          example: "Pydantic for Data Validation"
+        reason:
+          type: string
+          example: "Your score was 55% — needs review before moving forward"
+        estimated_minutes:
+          type: integer
+          example: 45
+        priority:
+          type: string
+          enum: [high, medium, low]
+
+    LearningPathResponse:
+      type: object
+      required: [id, user_id, generated_at, recommended_path, reasoning, estimated_completion_days, key_focus_areas, encouragement, tokens_used, cost_usd, model_used, is_active]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        generated_at:
+          type: string
+          format: date-time
+        recommended_path:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningPathStep'
+        reasoning:
+          type: string
+          description: "LLM's 2-sentence overall assessment"
+        estimated_completion_days:
+          type: integer
+        key_focus_areas:
+          type: array
+          items:
+            type: string
+        encouragement:
+          type: string
+        quiz_scores:
+          type: object
+          additionalProperties:
+            type: number
+          description: "chapter_id → score snapshot used for generation"
+        completed_chapters:
+          type: array
+          items:
+            type: integer
+        weak_areas:
+          type: array
+          items:
+            type: integer
+        tokens_used:
+          type: integer
+        cost_usd:
+          type: number
+          format: float
+        model_used:
+          type: string
+        is_active:
+          type: boolean
+
+    GeneratePathRequest:
+      type: object
+      properties:
+        include_reasoning:
+          type: boolean
+          default: true
+          description: "If false, omit the reasoning field from response"
+
+    # ---- LLM Assessment ----
+    OpenQuestionPublic:
+      type: object
+      description: "Question shown to student — rubric and expected_concepts excluded"
+      required: [id, chapter_id, question_text, max_points, difficulty]
+      properties:
+        id:
+          type: integer
+        chapter_id:
+          type: integer
+        question_text:
+          type: string
+        max_points:
+          type: integer
+          example: 10
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+
+    SubmitAnswerRequest:
+      type: object
+      required: [answer]
+      properties:
+        answer:
+          type: string
+          minLength: 50
+          maxLength: 2000
+          description: "Student's written answer (50–2000 characters)"
+
+    AssessmentAttemptResponse:
+      type: object
+      required: [id, user_id, question_id, submitted_at, score, max_score, percentage, passed, strengths, improvements, missing_concepts, detailed_feedback, model_answer_hint, tokens_used, cost_usd]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        question_id:
+          type: integer
+        submitted_at:
+          type: string
+          format: date-time
+        score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 10
+        max_score:
+          type: number
+          format: float
+          example: 10.0
+        percentage:
+          type: number
+          format: float
+          description: "score / max_score × 100"
+        passed:
+          type: boolean
+          description: "percentage >= 70"
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        missing_concepts:
+          type: array
+          items:
+            type: string
+        detailed_feedback:
+          type: string
+          description: "Paragraph feedback ≤150 words"
+        model_answer_hint:
+          type: string
+          description: "Partial answer hint — not the full answer"
+        tokens_used:
+          type: integer
+        cost_usd:
+          type: number
+          format: float
+        model_used:
+          type: string
+
+    # ---- Cost & Usage ----
+    UserUsageResponse:
+      type: object
+      required: [user_id, requests_today, tokens_this_month, cost_this_month, monthly_limit_usd, remaining_usd]
+      properties:
+        user_id:
+          type: integer
+        requests_today:
+          type: integer
+        tokens_this_month:
+          type: integer
+        cost_this_month:
+          type: number
+          format: float
+        monthly_limit_usd:
+          type: number
+          format: float
+          example: 5.0
+        remaining_usd:
+          type: number
+          format: float
+
+    CostSummaryResponse:
+      type: object
+      properties:
+        total_requests:
+          type: integer
+        total_tokens:
+          type: integer
+        total_cost_usd:
+          type: number
+          format: float
+        by_feature:
+          type: array
+          items:
+            type: object
+            properties:
+              feature:
+                type: string
+              requests:
+                type: integer
+              tokens:
+                type: integer
+              cost_usd:
+                type: number
+        by_user:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: integer
+              requests:
+                type: integer
+              cost_usd:
+                type: number
+        by_day:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              requests:
+                type: integer
+              cost_usd:
+                type: number
+
+    # ---- Common Error Responses ----
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error_code:
+          type: string
+        message:
+          type: string
+        detail:
+          type: object
+
+paths:
+  # =====================
+  # ADAPTIVE LEARNING PATH
+  # =====================
+
+  /hybrid/learning-path/generate:
+    post:
+      summary: Generate personalized learning path
+      description: |
+        Analyzes user's quiz scores, completed chapters, and study time
+        to generate an AI-powered personalized learning path.
+        Pro tier required. User-initiated only.
+        Cost: ~$0.018 per request.
+      tags: [Hybrid - Adaptive Path (Pro Only)]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GeneratePathRequest'
+      responses:
+        "200":
+          description: Learning path generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/LearningPathResponse'
+        "403":
+          description: Pro tier required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error_code: pro_required
+                message: "This is a Pro feature. Upgrade to Pro ($19.99/mo) to access AI-powered assessments and adaptive learning paths."
+        "429":
+          description: Monthly AI quota exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error_code: monthly_limit_exceeded
+                message: "You've used your monthly AI quota. Resets on the 1st."
+        "502":
+          description: AI service parsing error
+
+  /hybrid/learning-path/current:
+    get:
+      summary: Get current (most recent active) learning path
+      description: Returns most recent active path without making an LLM call.
+      tags: [Hybrid - Adaptive Path (Pro Only)]
+      responses:
+        "200":
+          description: Current path returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/LearningPathResponse'
+        "404":
+          description: No active path found
+        "403":
+          description: Pro tier required
+
+  /hybrid/learning-path/history:
+    get:
+      summary: Get all past learning paths
+      description: Returns all generated paths (active and inactive) with costs.
+      tags: [Hybrid - Adaptive Path (Pro Only)]
+      responses:
+        "200":
+          description: Path history returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LearningPathResponse'
+        "403":
+          description: Pro tier required
+
+  /hybrid/learning-path/{path_id}:
+    delete:
+      summary: Deactivate a learning path
+      description: Sets is_active=False on the specified path.
+      tags: [Hybrid - Adaptive Path (Pro Only)]
+      parameters:
+        - name: path_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Path deactivated
+        "403":
+          description: Pro tier required or path belongs to another user
+        "404":
+          description: Path not found
+
+  # =====================
+  # LLM ASSESSMENTS
+  # =====================
+
+  /hybrid/assessments/{chapter_id}/questions:
+    get:
+      summary: Get open questions for a chapter
+      description: |
+        Returns open-ended questions for the chapter WITHOUT rubric
+        or expected_concepts fields.
+      tags: [Hybrid - LLM Assessments (Pro Only)]
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Questions returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OpenQuestionPublic'
+        "403":
+          description: Pro tier required
+
+  /hybrid/assessments/{question_id}/submit:
+    post:
+      summary: Submit written answer for AI grading
+      description: |
+        Evaluates a student's free-form written answer using Claude Sonnet.
+        Answer must be 50–2000 characters.
+        Cost: ~$0.014 per request.
+      tags: [Hybrid - LLM Assessments (Pro Only)]
+      parameters:
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitAnswerRequest'
+      responses:
+        "200":
+          description: Assessment graded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/AssessmentAttemptResponse'
+        "403":
+          description: Pro tier required
+        "404":
+          description: Question not found
+        "422":
+          description: Answer too short or too long
+          content:
+            application/json:
+              example:
+                detail:
+                  - loc: [body, answer]
+                    msg: "ensure this value has at least 50 characters"
+                    type: value_error.any_str.min_length
+        "429":
+          description: Monthly AI quota exceeded
+
+  /hybrid/assessments/attempts/my:
+    get:
+      summary: Get current user's assessment attempts
+      description: Returns all past graded attempts for the authenticated user.
+      tags: [Hybrid - LLM Assessments (Pro Only)]
+      responses:
+        "200":
+          description: Attempts returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AssessmentAttemptResponse'
+        "403":
+          description: Pro tier required
+
+  /hybrid/assessments/attempts/{attempt_id}:
+    get:
+      summary: Get detailed view of one attempt
+      description: Returns full detail of a specific assessment attempt.
+      tags: [Hybrid - LLM Assessments (Pro Only)]
+      parameters:
+        - name: attempt_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attempt detail returned
+        "403":
+          description: Pro tier required or attempt belongs to another user
+        "404":
+          description: Attempt not found
+
+  # =====================
+  # USAGE & COST
+  # =====================
+
+  /hybrid/my-usage:
+    get:
+      summary: Get current user's LLM usage stats
+      description: Returns requests today, tokens this month, cost this month, and remaining quota.
+      tags: [Hybrid - Usage]
+      responses:
+        "200":
+          description: Usage stats returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/UserUsageResponse'
+        "403":
+          description: Pro tier required
+
+  /admin/costs/summary:
+    get:
+      summary: Admin cost summary (no auth — hackathon demo)
+      description: |
+        Returns total LLM costs broken down by feature, user, and day.
+        No authentication required for hackathon demo.
+      tags: [Admin - Cost Tracking]
+      security: []
+      responses:
+        "200":
+          description: Cost summary returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/CostSummaryResponse'
+
+  /admin/costs/user/{user_id}:
+    get:
+      summary: Admin cost breakdown for a specific user
+      description: Returns per-feature cost breakdown for one user.
+      tags: [Admin - Cost Tracking]
+      security: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User cost breakdown returned
+        "404":
+          description: User not found

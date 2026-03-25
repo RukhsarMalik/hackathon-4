@@ -1,0 +1,803 @@
+openapi: "3.0.3"
+info:
+  title: Course Companion FTE API
+  description: |
+    Deterministic backend for the "Modern Python with Typing" course.
+    Zero LLM calls — all intelligence lives in the ChatGPT App.
+    Free users access chapters 1-3; Premium/Pro users access all 6.
+  version: "1.0.0"
+
+servers:
+  - url: https://rukhsarmalik-hackathon-4.hf.space
+    description: Local development server
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+        message:
+          type: string
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error_code:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+
+    ChapterListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        is_free:
+          type: boolean
+        order_num:
+          type: integer
+        estimated_minutes:
+          type: integer
+
+    ChapterDetail:
+      allOf:
+        - $ref: "#/components/schemas/ChapterListItem"
+        - type: object
+          properties:
+            content_markdown:
+              type: string
+            tags:
+              type: string
+
+    QuestionPublic:
+      type: object
+      properties:
+        id:
+          type: integer
+        question_text:
+          type: string
+        question_type:
+          type: string
+          enum: [multiple_choice, true_false, fill_blank]
+        options:
+          type: array
+          items:
+            type: string
+          nullable: true
+
+    QuizPublic:
+      type: object
+      properties:
+        id:
+          type: integer
+        chapter_id:
+          type: integer
+        title:
+          type: string
+        pass_threshold:
+          type: number
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionPublic"
+
+    QuestionResult:
+      type: object
+      properties:
+        question_id:
+          type: integer
+        is_correct:
+          type: boolean
+        correct_answer:
+          type: string
+        explanation:
+          type: string
+
+    QuizResult:
+      type: object
+      properties:
+        attempt_id:
+          type: integer
+        score:
+          type: number
+        passed:
+          type: boolean
+        correct_count:
+          type: integer
+        total_questions:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionResult"
+
+    ProgressStats:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        completion_percentage:
+          type: number
+        chapters_completed:
+          type: integer
+        total_accessible_chapters:
+          type: integer
+        current_streak:
+          type: integer
+        total_study_time_minutes:
+          type: integer
+
+    AccessCheck:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+        reason:
+          type: string
+          nullable: true
+        upgrade_message:
+          type: string
+          nullable: true
+
+    TierInfo:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        tier:
+          type: string
+          enum: [free, premium, pro]
+        max_chapter_order:
+          type: integer
+        hybrid_enabled:
+          type: boolean
+        accessible_chapters:
+          type: integer
+        total_chapters:
+          type: integer
+        upgrade_options:
+          type: array
+          items:
+            type: object
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: healthCheck
+      security: []
+      tags:
+        - system
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: "1.0.0"
+
+  /auth/register:
+    post:
+      summary: Register a new user account
+      operationId: register
+      security: []
+      tags:
+        - auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, full_name]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 1
+                full_name:
+                  type: string
+      responses:
+        "201":
+          description: Account created — returns JWT token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      email:
+                        type: string
+                      full_name:
+                        type: string
+                      tier:
+                        type: string
+                      token:
+                        type: string
+                  message:
+                    type: string
+        "409":
+          description: Email already registered
+
+  /auth/login:
+    post:
+      summary: Login and receive JWT token
+      operationId: login
+      security: []
+      tags:
+        - auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      user:
+                        type: object
+                  message:
+                    type: string
+                    nullable: true
+        "401":
+          description: Invalid credentials
+
+  /chapters/:
+    get:
+      summary: List all chapters (metadata only)
+      operationId: listChapters
+      tags:
+        - chapters
+      responses:
+        "200":
+          description: List of all 6 chapters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      chapters:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ChapterListItem"
+                  message:
+                    type: string
+                    nullable: true
+
+  /chapters/{chapter_id}:
+    get:
+      summary: Get full chapter content (access gated)
+      operationId: getChapter
+      tags:
+        - chapters
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Full chapter with content_markdown
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/ChapterDetail"
+        "403":
+          description: Upgrade required (premium chapter for free user)
+        "404":
+          description: Chapter not found
+
+  /chapters/{chapter_id}/summary:
+    get:
+      summary: Get chapter summary (no markdown, access gated)
+      operationId: getChapterSummary
+      tags:
+        - chapters
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Chapter summary without content_markdown
+        "403":
+          description: Upgrade required
+        "404":
+          description: Chapter not found
+
+  /chapters/{chapter_id}/next:
+    get:
+      summary: Get next chapter in sequence
+      operationId: getNextChapter
+      tags:
+        - navigation
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Next chapter or null if last
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/ChapterListItem"
+                    nullable: true
+                  is_last:
+                    type: boolean
+                  message:
+                    type: string
+                    nullable: true
+
+  /chapters/{chapter_id}/previous:
+    get:
+      summary: Get previous chapter in sequence
+      operationId: getPreviousChapter
+      tags:
+        - navigation
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Previous chapter or null if first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/ChapterListItem"
+                    nullable: true
+                  is_first:
+                    type: boolean
+                  message:
+                    type: string
+                    nullable: true
+
+  /chapters/{chapter_id}/related:
+    get:
+      summary: Get up to 3 related chapters by tag overlap
+      operationId: getRelatedChapters
+      tags:
+        - navigation
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Related chapters sorted by tag overlap score
+
+  /search/:
+    get:
+      summary: Full-text keyword search across all chapters
+      operationId: searchChapters
+      tags:
+        - search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+            maximum: 20
+      responses:
+        "200":
+          description: Search results with excerpts and relevance scores
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      query:
+                        type: string
+                      results:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            chapter_id:
+                              type: integer
+                            chapter_title:
+                              type: string
+                            matched_excerpt:
+                              type: string
+                              maxLength: 200
+                            relevance_score:
+                              type: integer
+                      total:
+                        type: integer
+
+  /search/sections:
+    get:
+      summary: Search within a specific chapter's sections
+      operationId: searchSections
+      tags:
+        - search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: chapter_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Section-level search results
+
+  /quizzes/{chapter_id}:
+    get:
+      summary: Get quiz for a chapter (no correct answers exposed)
+      operationId: getQuiz
+      tags:
+        - quizzes
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quiz with questions (correct_answer and explanation hidden)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/QuizPublic"
+        "403":
+          description: Upgrade required
+        "404":
+          description: Quiz not found
+
+  /quizzes/{chapter_id}/submit:
+    post:
+      summary: Submit quiz answers and receive graded results
+      operationId: submitQuiz
+      tags:
+        - quizzes
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    required: [question_id, answer]
+                    properties:
+                      question_id:
+                        type: integer
+                      answer:
+                        type: string
+      responses:
+        "201":
+          description: Graded results with score, pass/fail, and per-question explanations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/QuizResult"
+                  message:
+                    type: string
+
+  /quizzes/{chapter_id}/result/{attempt_id}:
+    get:
+      summary: Retrieve a past quiz attempt
+      operationId: getQuizAttempt
+      tags:
+        - quizzes
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: attempt_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Past quiz attempt with results
+        "403":
+          description: Not your attempt
+        "404":
+          description: Attempt not found
+
+  /progress/{user_id}:
+    get:
+      summary: Get all chapter progress for a user
+      operationId: getUserProgress
+      tags:
+        - progress
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress list for all chapters the user has interacted with
+        "403":
+          description: Cannot access another user's progress
+
+  /progress/{user_id}/chapters/{chapter_id}:
+    put:
+      summary: Mark a chapter complete or incomplete
+      operationId: updateChapterProgress
+      tags:
+        - progress
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [is_completed]
+              properties:
+                is_completed:
+                  type: boolean
+      responses:
+        "200":
+          description: Progress updated
+
+  /progress/{user_id}/stats:
+    get:
+      summary: Get aggregated progress stats (completion %, streak, total time)
+      operationId: getProgressStats
+      tags:
+        - progress
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/ProgressStats"
+
+  /progress/{user_id}/session:
+    post:
+      summary: Log a study session
+      operationId: logStudySession
+      tags:
+        - progress
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [duration_minutes]
+              properties:
+                duration_minutes:
+                  type: integer
+                  minimum: 1
+                chapter_id:
+                  type: integer
+                  nullable: true
+      responses:
+        "201":
+          description: Study session logged
+        "400":
+          description: Invalid duration (must be >= 1)
+
+  /access/check/{user_id}/{resource_type}/{resource_id}:
+    get:
+      summary: Check if user can access a specific resource
+      operationId: checkAccess
+      tags:
+        - access
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: resource_type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [chapter, quiz]
+        - name: resource_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Access check result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/AccessCheck"
+        "400":
+          description: Invalid resource type
+        "403":
+          description: Cannot check another user's access
+        "404":
+          description: Resource not found
+
+  /access/tier/{user_id}:
+    get:
+      summary: Get user's tier info and upgrade options
+      operationId: getTierInfo
+      tags:
+        - access
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tier information with upgrade options
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/TierInfo"
+        "403":
+          description: Cannot check another user's tier

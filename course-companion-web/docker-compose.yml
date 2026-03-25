@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  frontend:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+      - NODE_ENV=production
+    depends_on:
+      - backend
+
+  backend:
+    build: ../course-companion-fte
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../course-companion-fte/seed_data:/app/seed_data
+      - ../course-companion-fte/course_companion.db:/app/course_companion.db
+    env_file:
+      - ../course-companion-fte/.env
+    environment:
+      - DATABASE_URL=sqlite:///./course_companion.db

@@ -1,0 +1,219 @@
+[
+  {
+    "chapter_id": 1,
+    "question_text": "Explain why Python added type hints in Python 3.5 and what problem they solve. Give a practical example of code that is harder to understand without type hints.",
+    "expected_concepts": ["readability", "IDE support", "static analysis", "documentation", "optional enforcement"],
+    "rubric": {
+      "syntax_understanding": {"points": 3, "description": "Correctly explains type hint syntax"},
+      "problem_identification": {"points": 3, "description": "Identifies the problems they solve"},
+      "practical_example": {"points": 4, "description": "Gives a clear, relevant code example"}
+    },
+    "max_points": 10,
+    "difficulty": "beginner"
+  },
+  {
+    "chapter_id": 1,
+    "question_text": "What is the difference between a type annotation and a type alias in Python? When would you prefer one over the other?",
+    "expected_concepts": ["annotation", "alias", "type alias", "readability", "reuse"],
+    "rubric": {
+      "distinction": {"points": 4, "description": "Clearly distinguishes annotations from aliases"},
+      "use_cases": {"points": 3, "description": "Provides appropriate use cases for each"},
+      "example": {"points": 3, "description": "Demonstrates with code example"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 1,
+    "question_text": "Describe how mypy uses type hints to catch bugs at development time. Give an example of a bug mypy would catch that Python's runtime would not.",
+    "expected_concepts": ["static analysis", "mypy", "type checking", "runtime vs static", "bug prevention"],
+    "rubric": {
+      "mypy_explanation": {"points": 3, "description": "Correctly explains mypy's role"},
+      "runtime_vs_static": {"points": 3, "description": "Distinguishes runtime from static checking"},
+      "concrete_example": {"points": 4, "description": "Provides a concrete bug example mypy catches"}
+    },
+    "max_points": 10,
+    "difficulty": "advanced"
+  },
+  {
+    "chapter_id": 2,
+    "question_text": "Compare and contrast Optional[str] and str | None in Python. When would you use each, and are there any practical differences?",
+    "expected_concepts": ["Optional", "Union", "None handling", "Python 3.10+", "backwards compatibility"],
+    "rubric": {
+      "syntax_comparison": {"points": 3, "description": "Correctly shows both syntaxes"},
+      "use_cases": {"points": 3, "description": "Explains when to use each"},
+      "differences": {"points": 4, "description": "Identifies practical/version differences"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 2,
+    "question_text": "Explain the purpose of the Union type in Python typing. When should you use Union instead of overloaded functions?",
+    "expected_concepts": ["Union", "overload", "type narrowing", "isinstance", "readability"],
+    "rubric": {
+      "union_purpose": {"points": 3, "description": "Explains Union type correctly"},
+      "overload_comparison": {"points": 4, "description": "Compares Union vs overloaded functions"},
+      "example": {"points": 3, "description": "Provides a relevant example"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 2,
+    "question_text": "What is type narrowing in Python and how do isinstance checks help the type checker understand your code better?",
+    "expected_concepts": ["type narrowing", "isinstance", "type guard", "control flow", "Union"],
+    "rubric": {
+      "narrowing_concept": {"points": 4, "description": "Correctly explains type narrowing"},
+      "isinstance_role": {"points": 3, "description": "Explains how isinstance helps type checkers"},
+      "code_example": {"points": 3, "description": "Shows narrowing in a code example"}
+    },
+    "max_points": 10,
+    "difficulty": "advanced"
+  },
+  {
+    "chapter_id": 3,
+    "question_text": "What is a TypeVar and why would you use it instead of a concrete type or Any? Give an example of a generic function that benefits from TypeVar.",
+    "expected_concepts": ["TypeVar", "generic", "Any", "type safety", "reusability"],
+    "rubric": {
+      "typevar_purpose": {"points": 3, "description": "Explains TypeVar correctly"},
+      "vs_any": {"points": 3, "description": "Compares TypeVar to using Any"},
+      "generic_example": {"points": 4, "description": "Shows a useful generic function"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 3,
+    "question_text": "Explain the difference between Generic[T] classes and Protocol in Python typing. When would you choose Protocol over an abstract base class?",
+    "expected_concepts": ["Generic", "Protocol", "structural subtyping", "ABC", "duck typing"],
+    "rubric": {
+      "generic_explanation": {"points": 3, "description": "Explains Generic[T] classes"},
+      "protocol_explanation": {"points": 3, "description": "Explains Protocol and structural typing"},
+      "choice_reasoning": {"points": 4, "description": "Provides clear reasoning for when to use each"}
+    },
+    "max_points": 10,
+    "difficulty": "advanced"
+  },
+  {
+    "chapter_id": 3,
+    "question_text": "What is the Callable type in Python typing? How would you annotate a function that accepts a callback with specific argument and return types?",
+    "expected_concepts": ["Callable", "callback", "higher-order functions", "type signature", "parameters"],
+    "rubric": {
+      "callable_type": {"points": 3, "description": "Correctly explains the Callable type"},
+      "annotation_syntax": {"points": 4, "description": "Shows correct annotation syntax for callbacks"},
+      "practical_use": {"points": 3, "description": "Demonstrates a practical use case"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 4,
+    "question_text": "Explain how Pydantic's BaseModel differs from a standard Python dataclass for data validation. What are the key advantages of using Pydantic for API inputs?",
+    "expected_concepts": ["validation", "coercion", "BaseModel", "dataclass", "JSON schema", "error messages"],
+    "rubric": {
+      "basemodel_vs_dataclass": {"points": 4, "description": "Clearly distinguishes BaseModel from dataclass"},
+      "validation_advantages": {"points": 3, "description": "Lists key validation advantages"},
+      "api_context": {"points": 3, "description": "Explains relevance for API development"}
+    },
+    "max_points": 10,
+    "difficulty": "beginner"
+  },
+  {
+    "chapter_id": 4,
+    "question_text": "What is the purpose of Pydantic's Field() function? Give examples of at least three different validation constraints you can apply with Field().",
+    "expected_concepts": ["Field", "constraints", "min_length", "max_length", "ge", "le", "default", "description"],
+    "rubric": {
+      "field_purpose": {"points": 3, "description": "Explains Field() function correctly"},
+      "constraint_examples": {"points": 5, "description": "Provides at least 3 different constraints with examples"},
+      "practical_context": {"points": 2, "description": "Shows practical use in a model"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 4,
+    "question_text": "Describe Pydantic's model validators (field_validator and model_validator). When would you use a field validator versus a model validator?",
+    "expected_concepts": ["field_validator", "model_validator", "cross-field validation", "pre/post", "validation order"],
+    "rubric": {
+      "field_validator": {"points": 3, "description": "Explains field_validator correctly"},
+      "model_validator": {"points": 3, "description": "Explains model_validator and cross-field use"},
+      "choice_guidance": {"points": 4, "description": "Provides clear guidance on when to use each"}
+    },
+    "max_points": 10,
+    "difficulty": "advanced"
+  },
+  {
+    "chapter_id": 5,
+    "question_text": "Explain the difference between Python's abstract base classes (ABC) and protocols for defining interfaces. Which approach favors duck typing and why?",
+    "expected_concepts": ["ABC", "Protocol", "duck typing", "nominal typing", "structural typing", "isinstance"],
+    "rubric": {
+      "abc_explanation": {"points": 3, "description": "Correctly explains ABC"},
+      "protocol_explanation": {"points": 3, "description": "Correctly explains Protocol"},
+      "duck_typing_analysis": {"points": 4, "description": "Explains why Protocol favors duck typing"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 5,
+    "question_text": "What is the @dataclass decorator in Python? Compare dataclasses to Pydantic models for representing data structures in a typed Python codebase.",
+    "expected_concepts": ["dataclass", "auto-generated methods", "__init__", "__repr__", "Pydantic", "validation", "immutability"],
+    "rubric": {
+      "dataclass_explanation": {"points": 3, "description": "Correctly explains dataclass decorator"},
+      "comparison": {"points": 4, "description": "Compares dataclasses vs Pydantic accurately"},
+      "use_case_guidance": {"points": 3, "description": "Provides guidance on when to use each"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 5,
+    "question_text": "Explain Python's descriptor protocol (__get__, __set__, __delete__). How do built-in features like @property use this protocol?",
+    "expected_concepts": ["descriptor", "__get__", "__set__", "property", "data descriptor", "non-data descriptor"],
+    "rubric": {
+      "descriptor_protocol": {"points": 4, "description": "Correctly explains descriptor protocol methods"},
+      "property_connection": {"points": 3, "description": "Explains how @property uses descriptors"},
+      "practical_example": {"points": 3, "description": "Provides a practical descriptor example"}
+    },
+    "max_points": 10,
+    "difficulty": "advanced"
+  },
+  {
+    "chapter_id": 6,
+    "question_text": "What are Python's context managers and how does the 'with' statement work? Explain both the class-based and generator-based approaches to creating context managers.",
+    "expected_concepts": ["context manager", "__enter__", "__exit__", "contextlib", "with statement", "resource management"],
+    "rubric": {
+      "with_statement": {"points": 2, "description": "Correctly explains how 'with' works"},
+      "class_based": {"points": 3, "description": "Shows __enter__/__exit__ implementation"},
+      "generator_based": {"points": 3, "description": "Shows contextlib.contextmanager approach"},
+      "use_case": {"points": 2, "description": "Provides a practical resource management example"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  },
+  {
+    "chapter_id": 6,
+    "question_text": "Explain Python's async/await syntax. What problem do coroutines solve compared to threads, and when should you prefer async code over threaded code?",
+    "expected_concepts": ["async", "await", "coroutine", "event loop", "I/O bound", "threads", "GIL", "concurrency"],
+    "rubric": {
+      "async_await_explanation": {"points": 3, "description": "Correctly explains async/await syntax"},
+      "vs_threads": {"points": 4, "description": "Compares coroutines to threads accurately"},
+      "when_to_use": {"points": 3, "description": "Provides clear guidance on when to use async"}
+    },
+    "max_points": 10,
+    "difficulty": "advanced"
+  },
+  {
+    "chapter_id": 6,
+    "question_text": "What are Python decorators and how do they work under the hood? Write a decorator that measures the execution time of a function and logs it.",
+    "expected_concepts": ["decorator", "wrapper", "functools.wraps", "higher-order function", "closure"],
+    "rubric": {
+      "decorator_explanation": {"points": 3, "description": "Correctly explains how decorators work"},
+      "implementation": {"points": 5, "description": "Writes a correct timing decorator with functools.wraps"},
+      "edge_cases": {"points": 2, "description": "Handles edge cases like arguments and return values"}
+    },
+    "max_points": 10,
+    "difficulty": "intermediate"
+  }
+]
